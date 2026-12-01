@@ -1,0 +1,112 @@
+# ============================================================
+#  PlaytimeMobScaling - cấu hình
+#  Đơn vị thời gian trong file này là GIỜ (hours) trừ khi ghi khác.
+# ============================================================
+
+storage:
+  # Chu kỳ tự động lưu dữ liệu playtime (giây). Lưu chạy bất đồng bộ nên không gây lag.
+  autosave-interval-seconds: 300
+
+mob-scaling:
+  enabled: true
+
+  # LINEAR: tăng liên tục theo công thức ở mục "linear".
+  # TIERS : tăng theo từng mốc ở mục "tiers" (lấy mốc cao nhất đã đạt).
+  # Trong cả hai chế độ, "max" của mục "linear" vẫn là TRẦN cuối cùng.
+  mode: LINEAR
+
+  # Bán kính (block) tìm người chơi khi quái xuất hiện.
+  search-radius: 128.0
+
+  # NEAREST: lấy playtime của người gần nhất.
+  # HIGHEST: lấy playtime cao nhất trong bán kính.
+  player-selection: NEAREST
+
+  # true  = áp dụng cho mọi "quái địch" (Monster + Slime, Phantom, Ghast, Hoglin, Shulker...).
+  # false = chỉ các mob thuộc nhóm Monster.
+  include-non-monster-enemies: true
+
+  # Bỏ qua người chơi ở chế độ Spectator khi tìm người gần nhất.
+  ignore-spectators: true
+
+  # Khi không có người chơi nào trong bán kính:
+  #   false = không tăng sức mạnh (giữ nguyên quái vanilla)
+  #   true  = dùng fallback-playtime-hours bên dưới
+  scale-when-no-player-nearby: false
+  fallback-playtime-hours: 0.0
+
+  # Tăng sát thương cho đòn tầm xa / nổ (tên skeleton, creeper nổ...).
+  # Đòn cận chiến đã được tăng bằng attribute ATTACK_DAMAGE.
+  scale-ranged-and-explosion-damage: true
+
+  worlds:
+    # Để trống = áp dụng cho TẤT CẢ world. Điền tên world để chỉ bật ở các world đó.
+    enabled: []
+    # Các world bị tắt (ưu tiên cao hơn "enabled").
+    disabled: []
+
+  # Mob không bao giờ bị tăng sức mạnh (tên entity, không phân biệt hoa thường).
+  excluded-mobs:
+    - ender_dragon
+    - wither
+
+  # Lý do spawn bị bỏ qua (CreatureSpawnEvent.SpawnReason).
+  ignored-spawn-reasons:
+    - SLIME_SPLIT
+    - SPAWNER_EGG
+    - COMMAND
+    - DISPENSE_EGG
+
+  # Hệ số nhân theo độ khó của world. Hard là mức chuẩn cho server này.
+  difficulty-multipliers:
+    PEACEFUL: 0.0
+    EASY: 0.5
+    NORMAL: 0.8
+    HARD: 1.25
+
+  # Công thức:  giá trị = (base + max(0, giờ_chơi - start-hours) * per-hour) * hệ_số_độ_khó
+  # Sau đó bị chặn bởi "max".
+  linear:
+    health:                 # % máu tối đa cộng thêm
+      base: 10.0
+      start-hours: 0.0
+      per-hour: 4.0
+      max: 400.0            # tối đa +400% (gấp 5 lần máu)
+    damage:                 # % sát thương cộng thêm
+      base: 5.0
+      start-hours: 0.0
+      per-hour: 2.0
+      max: 200.0            # tối đa +200% (gấp 3 lần)
+    movement-speed:         # % tốc độ di chuyển cộng thêm
+      base: 0.0
+      start-hours: 10.0     # chỉ bắt đầu tăng sau 10 giờ chơi
+      per-hour: 0.5
+      max: 30.0
+    knockback-resistance:   # giá trị tuyệt đối 0.0 - 1.0 (1.0 = miễn nhiễm đẩy lùi)
+      base: 0.0
+      start-hours: 20.0     # chỉ bắt đầu tăng sau 20 giờ chơi
+      per-hour: 0.01
+      max: 0.6
+
+  # Chỉ dùng khi mode: TIERS (đã sắp xếp tự động theo "hours").
+  tiers:
+    - { hours: 0,   health-percent: 10,  damage-percent: 5,   speed-percent: 0,  knockback-resistance: 0.0 }
+    - { hours: 5,   health-percent: 40,  damage-percent: 20,  speed-percent: 0,  knockback-resistance: 0.0 }
+    - { hours: 20,  health-percent: 100, damage-percent: 50,  speed-percent: 5,  knockback-resistance: 0.1 }
+    - { hours: 50,  health-percent: 200, damage-percent: 100, speed-percent: 15, knockback-resistance: 0.3 }
+    - { hours: 100, health-percent: 400, damage-percent: 200, speed-percent: 30, knockback-resistance: 0.6 }
+
+# Tin nhắn (định dạng MiniMessage). Placeholder: <player> <time> <health> <damage> <speed> <knockback>
+messages:
+  prefix: "<gradient:#ff5555:#ffaa00>[Playtime]</gradient> "
+  no-permission: "<red>Bạn không có quyền dùng lệnh này."
+  console-needs-player: "<red>Console phải chỉ định tên người chơi."
+  player-not-found: "<red>Không tìm thấy người chơi <yellow><player></yellow>."
+  invalid-time: "<red>Thời gian không hợp lệ. Ví dụ: <yellow>30m</yellow>, <yellow>2h</yellow>, <yellow>1d</yellow>, <yellow>1h30m</yellow> hoặc số giây."
+  usage: "<gray>Cách dùng:<newline><yellow>/playtime check (người_chơi)<newline>/playtime set (người_chơi) (thời_gian)<newline>/playtime add (người_chơi) (thời_gian)<newline>/playtime reload"
+  check-self: "<gray>Thời gian chơi của bạn: <yellow><time></yellow>"
+  check-other: "<gray>Thời gian chơi của <white><player></white>: <yellow><time></yellow>"
+  check-profile: "<dark_gray>» <gray>Quái quanh người này: <red>+<health>% máu</red>, <red>+<damage>% sát thương</red>, <red>+<speed>% tốc độ</red>, <red>+<knockback> kháng đẩy lùi</red>"
+  set-done: "<green>Đã đặt thời gian chơi của <white><player></white> thành <yellow><time></yellow>."
+  add-done: "<green>Đã cộng thời gian cho <white><player></white>. Tổng hiện tại: <yellow><time></yellow>."
+  reloaded: "<green>Đã tải lại cấu hình."

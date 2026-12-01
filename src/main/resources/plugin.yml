@@ -1,0 +1,27 @@
+name: PlaytimeMobScaling
+version: '${version}'
+main: com.example.playtimescaling.PlaytimeScalingPlugin
+api-version: "26.2"
+description: Tăng sức mạnh quái theo thời gian chơi của từng người chơi (tối ưu cho độ khó Hard).
+authors: [YourName]
+
+commands:
+  playtime:
+    description: Xem và chỉnh sửa thời gian chơi
+    usage: /<command> <check|set|add|reload>
+    aliases: [pt]
+    permission: playtimescaling.check
+
+permissions:
+  playtimescaling.check:
+    description: Xem thời gian chơi của chính mình
+    default: true
+  playtimescaling.check.others:
+    description: Xem thời gian chơi của người khác
+    default: op
+  playtimescaling.admin:
+    description: Set/add thời gian chơi và reload cấu hình
+    default: op
+    children:
+      playtimescaling.check: true
+      playtimescaling.check.others: true
